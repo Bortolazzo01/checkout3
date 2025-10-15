@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechCheckout - Pago Seguro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00B0E9;
+            --primary-dark: #0088B8;
+            --secondary: #00C853;
+            --accent: #FF6B6B;
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFB;
+            --bg-card: #FFFFFF;
+            --text-primary: #1A1F36;
+            --text-secondary: #64748B;
+            --text-light: #94A3B8;
+            --border: #E2E8F0;
+            --border-focus: #00B0E9;
+            --success: #00C853;
+            --error: #FF4757;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --glow-green: 0 0 20px rgba(0, 200, 83, 0.4);
+            --glow-blue: 0 0 20px rgba(0, 176, 233, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .checkout-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 48px;
+        }
+
+        .logo-section {
+            text-align: left;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .steps {
+            display: flex;
+            align-items: center;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .step.active {
+            color: var(--primary);
+            font-weight: 600;
+            text-shadow: var(--glow-blue);
+        }
+
+        .step.completed {
+            color: var(--text-light);
+        }
+
+        .step:not(:last-child)::after {
+            content: '';
+            width: 40px;
+            height: 2px;
+            background: var(--border);
+            margin: 0 12px;
+            transition: background 0.3s ease;
+        }
+
+        .step.completed:not(:last-child)::after,
+        .step.active:not(:last-child)::after {
+            background: var(--primary);
+            box-shadow: var(--glow-blue);
+        }
+
+        /* Página de Checkout */
+        .checkout-page {
+            display: block;
+        }
+
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .main-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 32px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .payment-method {
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .payment-method.active {
+            border-color: var(--primary);
+            background: linear-gradient(to bottom, rgba(0, 176, 233, 0.05), rgba(0, 176, 233, 0));
+        }
+
+        .payment-method.qr-method {
+            border-color: var(--primary);
+            background: linear-gradient(to bottom, rgba(0, 176, 233, 0.08), rgba(0, 176, 233, 0.02));
+        }
+
+        .payment-method.qr-method .recommend-badge {
+            position: absolute;
+            top: 10px;
+            right: -8px;
+            background: linear-gradient(135deg, var(--secondary) 0%, #00E676 100%);
+            color: white;
+            padding: 4px 20px;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 4px;
+            box-shadow: 
+                var(--shadow-sm),
+                var(--glow-green),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            z-index: 2;
+            animation: pulse-green 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-green {
+            0%, 100% {
+                box-shadow: 
+                    var(--shadow-sm),
+                    var(--glow-green),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            }
+            50% {
+                box-shadow: 
+                    var(--shadow-sm),
+                    0 0 30px rgba(0, 200, 83, 0.6),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            }
+        }
+
+        .payment-method i {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: block;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .payment-method.qr-method i {
+            color: var(--primary);
+        }
+
+        .payment-method.active i {
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .payment-method span {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .qr-benefits {
+            background: linear-gradient(135deg, rgba(0, 176, 233, 0.08) 0%, rgba(0, 200, 83, 0.08) 100%);
+            border: 1px solid rgba(0, 176, 233, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .qr-benefits h4 {
+            color: var(--primary);
+            margin-bottom: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qr-benefits ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .qr-benefits li {
+            padding: 6px 0;
+            font-size: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .qr-benefits li i {
+            color: var(--secondary);
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--text-primary);
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(0, 176, 233, 0.1);
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            transition: color 0.2s;
+        }
+
+        .input-icon input:focus + i {
+            color: var(--primary);
+        }
+
+        .input-icon input {
+            padding-right: 45px;
+        }
+
+        .installments {
+            margin-top: 20px;
+        }
+
+        .installments select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M10.293 3.293L6 7.586 1.707 3.293A1 1 0 00.293 4.707l5 5a1 1 0 001.414 0l5-5a1 1 0 10-1.414-1.414z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 45px;
+            appearance: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .summary-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 24px;
+        }
+
+        .product-item {
+            display: flex;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-right: 16px;
+        }
+
+        .product-details {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .product-attributes {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--text-primary);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .summary-row.total {
+            font-weight: 600;
+            font-size: 20px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .security-info {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-info i {
+            color: var(--secondary);
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 13px;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .input-error input {
+            border-color: var(--error);
+        }
+
+        .input-error .error-message {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading i {
+            font-size: 32px;
+            color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 24px;
+            background: rgba(0, 200, 83, 0.1);
+            border-radius: 8px;
+            color: var(--success);
+            margin-bottom: 24px;
+            border: 1px solid rgba(0, 200, 83, 0.2);
+        }
+
+        .qr-container {
+            text-align: center;
+            padding: 32px;
+            background: linear-gradient(135deg, rgba(0, 176, 233, 0.05) 0%, rgba(0, 200, 83, 0.05) 100%);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(0, 176, 233, 0.15);
+        }
+
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .qr-code img {
+            width: 100%;
+            height: 100%;
+        }
+
+        .qr-instructions {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .qr-instructions strong {
+            color: var(--primary);
+        }
+
+        .wallet-options {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .wallet-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .wallet-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .wallet-option i {
+            color: var(--primary);
+        }
+
+        /* Página de Confirmação */
+        .confirmation-page {
+            display: none;
+        }
+
+        .confirmation-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 32px;
+            background: linear-gradient(135deg, var(--secondary) 0%, #00E676 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg), var(--glow-green);
+        }
+
+        .success-icon i {
+            font-size: 48px;
+            color: white;
+        }
+
+        .confirmation-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .confirmation-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .order-details {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .next-steps {
+            background: linear-gradient(135deg, rgba(0, 176, 233, 0.08) 0%, rgba(0, 200, 83, 0.08) 100%);
+            border: 1px solid rgba(0, 176, 233, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .next-steps h3 {
+            color: var(--primary);
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .next-steps ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .next-steps li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .next-steps li i {
+            color: var(--secondary);
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .share-section {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .share-section h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .share-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .share-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .share-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .payment-info {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .payment-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        .payment-method i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .payment-details {
+            flex: 1;
+        }
+
+        .payment-type {
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .payment-status {
+            font-size: 12px;
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+        @media (max-width: 968px) {
+            .checkout-container,
+            .confirmation-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-card {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .checkout-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 24px;
+            }
+            
+            .steps {
+                align-self: stretch;
+                justify-content: center;
+            }
+
+            .payment-methods {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .confirmation-title {
+                font-size: 28px;
+            }
+
+            .btn-secondary {
+                margin-left: 0;
+                margin-top: 12px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 20px 16px;
+            }
+            
+            .main-content, .summary-card {
+                padding: 24px;
+            }
+            
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+            
+            .qr-code {
+                width: 180px;
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header comum -->
+        <div class="checkout-header">
+            <div class="logo-section">
+                <div class="logo">TechCheckout</div>
+                <div class="tagline">Pago rápido y seguro</div>
+            </div>
+            
+            <div class="steps">
+                <div class="step completed">Carrito</div>
+                <div class="step active">Pago</div>
+                <div class="step">Confirmación</div>
+            </div>
+        </div>
+
+        <!-- Página de Checkout -->
+        <div class="checkout-page" id="checkoutPage">
+            <div class="checkout-container">
+                <div class="main-content">
+                    <h2 class="section-title">
+                        <i class="fas fa-credit-card"></i>
+                        Método de pago
+                    </h2>
+                    
+                    <div class="payment-methods">
+                        <div class="payment-method qr-method active" data-method="qr">
+                            <div class="recommend-badge">RECOMENDADO</div>
+                            <i class="fas fa-qrcode"></i>
+                            <span>QR Code</span>
+                        </div>
+                        <div class="payment-method" data-method="credit">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Tarjeta</span>
+                        </div>
+                        <div class="payment-method" data-method="transfer">
+                            <i class="fas fa-university"></i>
+                            <span>Transferencia</span>
+                        </div>
+                    </div>
+
+                    <div id="qr-form">
+                        <div class="qr-benefits">
+                            <h4><i class="fas fa-star"></i> ¿Por qué pagar con QR?</h4>
+                            <ul>
+                                <li><i class="fas fa-check"></i> Pago instantáneo</li>
+                                <li><i class="fas fa-check"></i> Sin comisiones</li>
+                                <li><i class="fas fa-check"></i> Todas las wallets</li>
+                                <li><i class="fas fa-check"></i> Entrega inmediata</li>
+                            </ul>
+                        </div>
+
+                        <div class="qr-container">
+                            <div class="qr-code">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=168x168&data=00020101021226800014AR.GOV.BCB.PIX2560qrcodespix.sejaefi.com.br/v2/5f9b3b4b-8c7a-4f8d-9c6b-3a2b1c9d8e7f52040000530398654041.005802AR5925TechCheckout6009Buenos%20Aires62070503***6304E2F3" alt="QR Code">
+                            </div>
+                            <div class="qr-instructions">
+                                Escaneá con tu wallet digital<br>
+                                <strong>Mercado Pago • Ualá • Naranja X</strong>
+                            </div>
+                            <button class="btn-primary" id="qrPaymentBtn" onclick="simulateQRPayment()">
+                                <i class="fas fa-qrcode"></i>
+                                Simular pago QR
+                            </button>
+                            
+                            <div class="wallet-options">
+                                <div class="wallet-option">
+                                    <i class="fas fa-wallet"></i>
+                                    Mercado Pago
+                                </div>
+                                <div class="wallet-option">
+                                    <i class="fas fa-wallet"></i>
+                                    Ualá
+                                </div>
+                                <div class="wallet-option">
+                                    <i class="fas fa-wallet"></i>
+                                    Naranja X
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="credit-form" style="display: none;">
+                        <form id="payment-form">
+                            <div class="form-group">
+                                <label>Número de tarjeta</label>
+                                <div class="input-icon">
+                                    <input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19">
+                                    <i class="fas fa-credit-card"></i>
+                                </div>
+                                <div class="error-message">Número inválido</div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Vencimiento</label>
+                                    <input type="text" id="card-expiry" placeholder="MM/AA" maxlength="5">
+                                    <div class="error-message">Fecha inválida</div>
+                                </div>
+                                <div class="form-group">
+                                    <label>CVV</label>
+                                    <div class="input-icon">
+                                        <input type="text" id="card-cvv" placeholder="000" maxlength="4">
+                                        <i class="fas fa-lock"></i>
+                                    </div>
+                                    <div class="error-message">CVV inválido</div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Titular</label>
+                                <input type="text" id="card-name" placeholder="Nombre en la tarjeta">
+                                <div class="error-message">Nombre inválido</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>DNI</label>
+                                <input type="text" id="card-dni" placeholder="00.000.000" maxlength="10">
+                                <div class="error-message">DNI inválido</div>
+                            </div>
+
+                            <div class="installments">
+                                <label>Cuotas</label>
+                                <select id="installments">
+                                    <option value="1">1 pago de $129.900</option>
+                                    <option value="3">3 cuotas de $43.300</option>
+                                    <option value="6">6 cuotas de $21.650</option>
+                                    <option value="12">12 cuotas de $10.825</option>
+                                </select>
+                            </div>
+
+                            <div class="loading" id="loading">
+                                <i class="fas fa-spinner"></i>
+                                <p>Procesando...</p>
+                            </div>
+
+                            <div class="success-message" id="success">
+                                <i class="fas fa-check-circle"></i>
+                                <p>¡Pago exitoso!</p>
+                            </div>
+
+                            <button type="submit" class="btn-primary" id="pay-button">
+                                <i class="fas fa-lock"></i>
+                                Pagar ahora
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="transfer-form" style="display: none;">
+                        <div style="text-align: center; padding: 32px;">
+                            <i class="fas fa-university" style="font-size: 48px; color: var(--primary); margin-bottom: 16px;"></i>
+                            <h3 style="margin-bottom: 12px; font-size: 20px;">Transferencia bancaria</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 24px;">Transferí a la siguiente cuenta</p>
+                            
+                            <div style="background: var(--bg-secondary); padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: left;">
+                                <p style="margin-bottom: 8px;"><strong>Titular:</strong> TechCheckout S.A.</p>
+                                <p style="margin-bottom: 8px;"><strong>CBU:</strong> 0110098900001234567890</p>
+                                <p style="margin-bottom: 8px;"><strong>Alias:</strong> TECHCHECKOUT.AR</p>
+                                <p><strong>CUIT:</strong> 30-12345678-9</p>
+                            </div>
+                            
+                            <button class="btn-primary" id="transferPaymentBtn" onclick="simulateTransferPayment()">
+                                <i class="fas fa-university"></i>
+                                Simular transferencia
+                            </button>
+                            <button class="btn-secondary" onclick="generateProof()">
+                                <i class="fas fa-file-invoice"></i>
+                                Subir comprobante
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-shopping-bag"></i>
+                        Resumen del pedido
+                    </h3>
+                    
+                    <div class="product-item">
+                        <img src="https://picsum.photos/seed/techproduct/80/80.jpg" alt="Producto" class="product-image">
+                        <div class="product-details">
+                            <div class="product-name">Smartphone TechPro X</div>
+                            <div class="product-attributes">Negro • 128GB</div>
+                            <div class="product-price">$129.900</div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>$129.900</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Envío</span>
+                        <span>Gratis</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Descuentos</span>
+                        <span>$0</span>
+                    </div>
+                    
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span>$129.900</span>
+                    </div>
+                    
+                    <div class="security-info">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Compra 100% segura</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Página de Confirmação -->
+        <div class="confirmation-page" id="confirmationPage">
+            <div class="confirmation-container">
+                <div class="main-content">
+                    <div class="success-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    
+                    <h1 class="confirmation-title">¡Gracias por tu compra!</h1>
+                    <p class="confirmation-subtitle">Tu pedido ha sido confirmado y está siendo procesado</p>
+                    
+                    <div class="order-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Número de pedido</span>
+                            <span class="detail-value" id="orderNumber">#TC-2024-0158</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Fecha</span>
+                            <span class="detail-value" id="orderDate">15 de marzo de 2024</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Método de pago</span>
+                            <span class="detail-value" id="paymentMethod">QR Code</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Estado</span>
+                            <span class="detail-value" style="color: var(--secondary);">Confirmado</span>
+                        </div>
+                    </div>
+
+                    <div class="next-steps">
+                        <h3><i class="fas fa-info-circle"></i> ¿Qué sigue?</h3>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Recibirás un email de confirmación en breve</li>
+                            <li><i class="fas fa-check"></i> Tu pedido será preparado para envío</li>
+                            <li><i class="fas fa-check"></i> Recibirás el código de seguimiento por email</li>
+                            <li><i class="fas fa-check"></i> Entrega estimada: 2-3 días hábiles</li>
+                        </ul>
+                    </div>
+
+                    <div class="button-group">
+                        <a href="#" class="btn-primary" onclick="resetCheckout()">
+                            <i class="fas fa-home"></i>
+                            Volver al inicio
+                        </a>
+                        <a href="#" class="btn-secondary">
+                            <i class="fas fa-receipt"></i>
+                            Ver mis pedidos
+                        </a>
+                    </div>
+
+                    <div class="share-section">
+                        <h4>Compartir tu compra</h4>
+                        <div class="share-buttons">
+                            <a href="#" class="share-btn" onclick="sharePurchase('facebook')">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="share-btn" onclick="sharePurchase('twitter')">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="share-btn" onclick="sharePurchase('instagram')>
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="share-btn" onclick="sharePurchase('whatsapp')">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <h3 class="summary-title">
+                        <i class="fas fa-shopping-bag"></i>
+                        Resumen del pedido
+                    </h3>
+                    
+                    <div class="product-item">
+                        <img src="https://picsum.photos/seed/techproduct/80/80.jpg" alt="Producto" class="product-image">
+                        <div class="product-details">
+                            <div class="product-name">Smartphone TechPro X</div>
+                            <div class="product-attributes">Negro • 128GB</div>
+                            <div class="product-price">$129.900</div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>$129.900</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Envío</span>
+                        <span>Gratis</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Descuentos</span>
+                        <span>$0</span>
+                    </div>
+                    
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span>$129.900</span>
+                    </div>
+
+                    <div class="payment-info">
+                        <h4>Información de pago</h4>
+                        <div class="payment-method">
+                            <i class="fas fa-qrcode" id="paymentIcon"></i>
+                            <div class="payment-details">
+                                <div class="payment-type" id="paymentType">QR Code</div>
+                                <div class="payment-status" id="paymentStatus">Pagado • <span id="paymentTime">15/03/2024 14:32</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gerar número de pedido aleatório
+        function generateOrderNumber() {
+            const date = new Date();
+            const year = date.getFullYear();
+            const random = Math.floor(Math.random() * 9000) + 1000;
+            return `#TC-${year}-${random.toString().padStart(4, '0')}`;
+        }
+
+        // Formatar data atual
+        function getCurrentDate() {
+            const date = new Date();
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            return date.toLocaleDateString('es-AR', options);
+        }
+
+        // Formatar hora atual
+        function getCurrentTime() {
+            const date = new Date();
+            return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Máscaras para campos
+        document.getElementById('card-number').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            value = value.replace(/(\d{4})(\d)/, '$1 $2');
+            value = value.replace(/(\d{4})(\d)/, '$1 $2');
+            value = value.replace(/(\d{4})(\d)/, '$1 $2');
+            e.target.value = value;
+        });
+
+        document.getElementById('card-expiry').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            value = value.replace(/(\d{2})(\d)/, '$1/$2');
+            e.target.value = value;
+        });
+
+        document.getElementById('card-cvv').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+        });
+
+        document.getElementById('card-dni').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            value = value.replace(/(\d{2})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            e.target.value = value;
+        });
+
+        // Troca de método de pagamento
+        document.querySelectorAll('.payment-method').forEach(method => {
+            method.addEventListener('click', function() {
+                document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+                this.classList.add('active');
+                
+                const methodType = this.dataset.method;
+                document.getElementById('qr-form').style.display = methodType === 'qr' ? 'block' : 'none';
+                document.getElementById('credit-form').style.display = methodType === 'credit' ? 'block' : 'none';
+                document.getElementById('transfer-form').style.display = methodType === 'transfer' ? 'block' : 'none';
+            });
+        });
+
+        // Simular pagamento QR
+        function simulateQRPayment() {
+            const btn = document.getElementById('qrPaymentBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                showConfirmation('QR Code', 'fas fa-qrcode');
+                resetButton(btn, originalText);
+            }, 2000);
+        }
+
+        // Simular pagamento Transferência
+        function simulateTransferPayment() {
+            const btn = document.getElementById('transferPaymentBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                showConfirmation('Transferencia', 'fas fa-university');
+                resetButton(btn, originalText);
+            }, 2000);
+        }
+
+        // Resetar botão
+        function resetButton(btn, originalText) {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        // Mostrar confirmação
+        function showConfirmation(method, iconClass) {
+            // Atualizar dados do pedido
+            document.getElementById('orderNumber').textContent = generateOrderNumber();
+            document.getElementById('orderDate').textContent = getCurrentDate();
+            document.getElementById('paymentMethod').textContent = method;
+            document.getElementById('paymentType').textContent = method;
+            document.getElementById('paymentIcon').className = iconClass;
+            document.getElementById('paymentTime').textContent = getCurrentTime();
+            
+            // Atualizar steps
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+                step.classList.add('completed');
+            });
+            document.querySelectorAll('.step')[2].classList.add('active');
+            document.querySelectorAll('.step')[2].classList.remove('completed');
+            
+            // Esconder checkout e mostrar confirmação
+            document.getElementById('checkoutPage').style.display = 'none';
+            document.getElementById('confirmationPage').style.display = 'block';
+            
+            // Scroll para o topo
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Validação do formulário de cartão
+        document.getElementById('payment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Reset errors
+            document.querySelectorAll('.form-group').forEach(group => {
+                group.classList.remove('input-error');
+            });
+            
+            let isValid = true;
+            
+            // Validação básica
+            if (document.getElementById('card-number').value.replace(/\s/g, '').length < 13) {
+                document.getElementById('card-number').closest('.form-group').classList.add('input-error');
+                isValid = false;
+            }
+            
+            if (document.getElementById('card-expiry').value.length < 5) {
+                document.getElementById('card-expiry').closest('.form-group').classList.add('input-error');
+                isValid = false;
+            }
+            
+            if (document.getElementById('card-cvv').value.length < 3) {
+                document.getElementById('card-cvv').closest('.form-group').classList.add('input-error');
+                isValid = false;
+            }
+            
+            if (document.getElementById('card-name').value.trim().length < 3) {
+                document.getElementById('card-name').closest('.form-group').classList.add('input-error');
+                isValid = false;
+            }
+            
+            if (document.getElementById('card-dni').value.replace(/\D/g, '').length < 7) {
+                document.getElementById('card-dni').closest('.form-group').classList.add('input-error');
+                isValid = false;
+            }
+            
+            if (isValid) {
+                // Simulação de processamento
+                const payButton = document.getElementById('pay-button');
+                const originalText = payButton.innerHTML;
+                payButton.style.display = 'none';
+                document.getElementById('loading').style.display = 'block';
+                
+                setTimeout(() => {
+                    showConfirmation('Tarjeta de crédito', 'fas fa-credit-card');
+                    payButton.style.display = 'flex';
+                    document.getElementById('loading').style.display = 'none';
+                }, 2000);
+            }
+        });
+
+        // Funções auxiliares
+        function copyQRCode() {
+            const qrCode = "00020101021226800014AR.GOV.BCB.PIX2560qrcodespix.sejaefi.com.br/v2/5f9b3b4b-8c7a-4f8d-9c6b-3a2b1c9d8e7f52040000530398654041.005802AR5925TechCheckout6009Buenos%20Aires62070503***6304E2F3";
+            navigator.clipboard.writeText(qrCode).then(() => {
+                const btn = event.target.closest('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
+                btn.style.background = 'var(--success)';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            });
+        }
+
+        function copyBankData() {
+            const bankData = `Titular: TechCheckout S.A.\nCBU: 0110098900001234567890\nAlias: TECHCHECKOUT.AR\nCUIT: 30-12345678-9`;
+            navigator.clipboard.writeText(bankData).then(() => {
+                const btn = event.target.closest('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
+                btn.style.background = 'var(--success)';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            });
+        }
+
+        function generateProof() {
+            alert('Por favor, envía el comprobante a pagos@techcheckout.com.ar');
+        }
+
+        function sharePurchase(platform) {
+            alert(`Compartiendo en ${platform}...`);
+        }
+
+        function resetCheckout() {
+            // Resetar formulário
+            document.getElementById('payment-form').reset();
+            document.querySelectorAll('.form-group').forEach(group => {
+                group.classList.remove('input-error');
+            });
+            
+            // Resetar steps
+            document.querySelectorAll('.step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index === 1) step.classList.add('active');
+                if (index === 0) step.classList.add('completed');
+            });
+            
+            // Resetar método de pagamento
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.classList.remove('active');
+            });
+            document.querySelector('.payment-method.qr-method').classList.add('active');
+            
+            // Mostrar QR form
+            document.getElementById('qr-form').style.display = 'block';
+            document.getElementById('credit-form').style.display = 'none';
+            document.getElementById('transfer-form').style.display = 'none';
+            
+            // Resetar botões
+            const qrBtn = document.getElementById('qrPaymentBtn');
+            const transferBtn = document.getElementById('transferPaymentBtn');
+            qrBtn.innerHTML = '<i class="fas fa-qrcode"></i> Simular pago QR';
+            qrBtn.disabled = false;
+            transferBtn.innerHTML = '<i class="fas fa-university"></i> Simular transferencia';
+            transferBtn.disabled = false;
+            
+            // Mostrar checkout e esconder confirmação
+            document.getElementById('checkoutPage').style.display = 'block';
+            document.getElementById('confirmationPage').style.display = 'none';
+            
+            // Scroll para o topo
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar steps iniciais
+            document.querySelectorAll('.step')[0].classList.add('completed');
+        });
+    </script>
+</body>
+</html>
